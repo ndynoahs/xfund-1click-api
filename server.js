@@ -144,7 +144,7 @@ app.get("/", (req, res) => {
   });
 });
 
-app.all("/api/*", async (req, res) => {
+app.all(/^\/api\/.*/, async (req, res) => {
   try {
     const endpoint = req.path.replace("/api", "");
 
