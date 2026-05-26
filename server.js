@@ -78,6 +78,56 @@
 //   console.log(`Proxy server running on port ${PORT}`);
 // });
 
+// const express = require("express");
+// const axios = require("axios");
+// const cors = require("cors");
+
+// const app = express();
+
+// app.use(cors());
+// app.use(express.json());
+
+// app.get("/", (req, res) => {
+//   res.json({
+//     success: true,
+//     message: "Render proxy running",
+//   });
+// });
+
+// app.use("/api", async (req, res) => {
+//   try {
+//     const url =
+//       "https://xfund.stlassetmgt.com:10443/api/v1" +
+//       req.originalUrl.replace("/api", "");
+
+//     console.log("Forwarding to:", url);
+
+//     const response = await axios({
+//       method: req.method,
+//       url,
+//       data: req.body,
+//       headers: {
+//         "Content-Type": "application/json",
+//       },
+//     });
+
+//     res.status(response.status).json(response.data);
+//   } catch (error) {
+//     console.log("Proxy Error:", error?.response?.data || error.message);
+
+//     res.status(500).json({
+//       success: false,
+//       error: error?.response?.data || error.message,
+//     });
+//   }
+// });
+
+// const PORT = process.env.PORT || 3000;
+
+// app.listen(PORT, () => {
+//   console.log(`Proxy server running on port ${PORT}`);
+// });
+
 const express = require("express");
 const axios = require("axios");
 const cors = require("cors");
@@ -94,11 +144,11 @@ app.get("/", (req, res) => {
   });
 });
 
-app.use("/api", async (req, res) => {
+app.all("/api/*", async (req, res) => {
   try {
-    const url =
-      "https://xfund.stlassetmgt.com:10443/api/v1" +
-      req.originalUrl.replace("/api", "");
+    const endpoint = req.path.replace("/api", "");
+
+    const url = "https://xfund.stlassetmgt.com:10443/api/v1" + endpoint;
 
     console.log("Forwarding to:", url);
 
@@ -115,7 +165,7 @@ app.use("/api", async (req, res) => {
   } catch (error) {
     console.log("Proxy Error:", error?.response?.data || error.message);
 
-    res.status(500).json({
+    res.status(error?.response?.status || 500).json({
       success: false,
       error: error?.response?.data || error.message,
     });
