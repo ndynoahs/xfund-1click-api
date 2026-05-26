@@ -134,6 +134,8 @@ const cors = require("cors");
 
 const app = express();
 
+const https = require("https");
+
 app.use(cors());
 app.use(express.json());
 
@@ -159,6 +161,9 @@ app.all(/^\/api\/.*/, async (req, res) => {
       headers: {
         "Content-Type": "application/json",
       },
+      httpsAgent: new https.Agent({
+        rejectUnauthorized: false,
+      }),
     });
 
     res.status(response.status).json(response.data);
